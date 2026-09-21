@@ -1,0 +1,522 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum DocumentStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  SHORT_ANSWER
+  FILL_IN_BLANK
+}
+
+enum CardStatus {
+  NEW
+  LEARNING
+  MASTERED
+}
+
+model User {
+  id                 String       @id @default(uuid())
+  email              String       @unique
+  passwordHash       String
+  name               String
+  role               String       @default("USER") // USER, ADMIN
+  standing           String       @default("GOOD_STANDING") // GOOD_STANDING, WARNING, RESTRICTED, SUSPENDED, TERMINATED
+  termsVersion       String?
+  privacyVersion     String?
+  agreedToTermsAt    DateTime?
+  onboardingCompleted Boolean     @default(false)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  profile            Profile?
+  subjects           Subject[]
+  folders            Folder[]
+  documents          Document[]
+  lessons            Lesson[]
+  quizzes            Quiz[]
+  quizAttempts       QuizAttempt[]
+  homework           Homework[]
+  homeworkAttempts   HomeworkAttempt[]
+  flashcards         Flashcard[]
+  studyPlans         StudyPlan[]
+  exams              Exam[]
+  studySessions      StudySession[]
+  progress           UserProgress?
+  aiJobs             AIJob[]
+
+  @@index([email])
+}
+
+model Profile {
+  id             String    @id @default(uuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  educationLevel String?
+  primarySubject String?
+  referralSource String?
+  nextExamDate   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Subject {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  color       String?  @default("#3b82f6")
+  description String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Folder {
+  id          String     @id @default(uuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  color       String?    @default("#64748b")
+  parentId    String?
+  parent      Folder?    @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Folder[]   @relation("FolderHierarchy")
+
+  documents   Document[]
+  lessons     Lesson[]
+  quizzes     Quiz[]
+  homework    Homework[]
+  flashcards  Flashcard[]
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([userId])
+  @@index([parentId])
+}
+
+model Document {
+  id               String         @id @default(uuid())
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId         String?
+  folder           Folder?        @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name             String
+  originalFilename String
+  mimeType         String
+  size             Int
+  storageUrl       String?
+  extractedText    String?        @db.Text
+  sourceUrl        String?
+  sourceType       String         @default("FILE") // FILE, TEXT, YOUTUBE
+  visibility       String         @default("PRIVATE") // PRIVATE, LINK_ONLY, PUBLIC
+  status           DocumentStatus @default(UPLOADING)
+  errorMessage     String?        @db.Text
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  chunks           DocumentChunk[]
+  lessons          Lesson[]
+  quizzes          Quiz[]
+  homework         Homework[]
+  flashcards       Flashcard[]
+  aiJobs           AIJob[]
+
+  @@index([userId])
+  @@index([folderId])
+  @@index([status])
+}
+
+model DocumentChunk {
+  id         String   @id @default(uuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunkIndex Int
+  content    String   @db.Text
+  tokenCount Int      @default(0)
+
+  @@index([documentId])
+}
+
+model AIJob {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentId String?
+  document   Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  jobType    String
+  status     JobStatus @default(PENDING)
+  progress   Int       @default(0)
+  error      String?
+  metadata   String?   @db.Text
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([documentId])
+  @@index([status])
+}
+
+model Lesson {
+  id               String       @id @default(uuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentId       String?
+  document         Document?    @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  folderId         String?
+  folder           Folder?      @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  title            String
+  description      String?      @db.Text
+  summary          String?      @db.Text
+  objectives       String[]     @default([])
+  estimatedMinutes Int          @default(10)
+  completedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  sections         LessonSection[]
+  knowledgeChecks  KnowledgeCheck[]
+  quizzes          Quiz[]
+  homework         Homework[]
+  flashcards       Flashcard[]
+
+  @@index([userId])
+  @@index([documentId])
+  @@index([folderId])
+}
+
+model LessonSection {
+  id         String   @id @default(uuid())
+  lessonId   String
+  lesson     Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  order      Int
+  title      String
+  content    String   @db.Text
+  concept    String   @db.Text
+  example    String   @db.Text
+  keyTerms   String[] @default([])
+
+  @@index([lessonId])
+}
+
+model KnowledgeCheck {
+  id          String   @id @default(uuid())
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  question    String
+  options     String[]
+  answer      String
+  explanation String
+
+  @@index([lessonId])
+}
+
+model Quiz {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  documentId  String?
+  document    Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  folderId    String?
+  folder      Folder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  difficulty  String   @default("Medium")
+  createdAt   DateTime @default(now())
+
+  questions   QuizQuestion[]
+  attempts    QuizAttempt[]
+
+  @@index([userId])
+  @@index([lessonId])
+  @@index([documentId])
+}
+
+model QuizQuestion {
+  id            String       @id @default(uuid())
+  quizId        String
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  order         Int
+  question      String       @db.Text
+  questionType  QuestionType @default(MULTIPLE_CHOICE)
+  options       String[]     @default([])
+  correctAnswer String
+  explanation   String       @db.Text
+
+  answers       QuizAnswer[]
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id              String       @id @default(uuid())
+  quizId          String
+  quiz            Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score           Float
+  totalQuestions  Int
+  durationSeconds Int          @default(0)
+  completedAt     DateTime     @default(now())
+
+  answers         QuizAnswer[]
+
+  @@index([quizId])
+  @@index([userId])
+}
+
+model QuizAnswer {
+  id             String       @id @default(uuid())
+  attemptId      String
+  attempt        QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedAnswer String
+  isCorrect      Boolean
+  explanation    String?      @db.Text
+
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+model Homework {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  documentId  String?
+  document    Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  folderId    String?
+  folder      Folder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  title       String
+  subject     String   @default("General")
+  difficulty  String   @default("Medium")
+  createdAt   DateTime @default(now())
+
+  questions   HomeworkQuestion[]
+  attempts    HomeworkAttempt[]
+
+  @@index([userId])
+  @@index([lessonId])
+}
+
+model HomeworkQuestion {
+  id            String       @id @default(uuid())
+  homeworkId    String
+  homework      Homework     @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  order         Int
+  question      String       @db.Text
+  questionType  QuestionType @default(SHORT_ANSWER)
+  hint          String?      @db.Text
+  answer        String       @db.Text
+  solutionSteps String[]     @default([])
+
+  answers       HomeworkAnswer[]
+
+  @@index([homeworkId])
+}
+
+model HomeworkAttempt {
+  id             String           @id @default(uuid())
+  homeworkId     String
+  homework       Homework         @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score          Float
+  totalQuestions Int
+  completedAt    DateTime         @default(now())
+
+  answers        HomeworkAnswer[]
+
+  @@index([homeworkId])
+  @@index([userId])
+}
+
+model HomeworkAnswer {
+  id                    String           @id @default(uuid())
+  attemptId             String
+  attempt               HomeworkAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId            String
+  question              HomeworkQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userAnswer            String           @db.Text
+  isCorrect             Boolean
+  feedback              String?          @db.Text
+  stepByStepExplanation String?          @db.Text
+
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+model Flashcard {
+  id          String     @id @default(uuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String?
+  lesson      Lesson?    @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  documentId  String?
+  document    Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  folderId    String?
+  folder      Folder?    @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  front       String     @db.Text
+  back        String     @db.Text
+  topic       String     @default("General")
+  status      CardStatus @default(NEW)
+  reviewCount Int        @default(0)
+  nextReviewAt DateTime  @default(now())
+  createdAt   DateTime   @default(now())
+
+  @@index([userId])
+  @@index([lessonId])
+  @@index([status])
+}
+
+model StudyPlan {
+  id         String          @id @default(uuid())
+  userId     String
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId     String?
+  exam       Exam?           @relation(fields: [examId], references: [id], onDelete: SetNull)
+  title      String
+  startDate  DateTime        @default(now())
+  targetDate DateTime
+  items      StudyPlanItem[]
+  createdAt  DateTime        @default(now())
+
+  @@index([userId])
+  @@index([examId])
+}
+
+model StudyPlanItem {
+  id          String    @id @default(uuid())
+  studyPlanId String
+  studyPlan   StudyPlan @relation(fields: [studyPlanId], references: [id], onDelete: Cascade)
+  dayNumber   Int
+  topic       String
+  taskType    String    // LESSON, QUIZ, FLASHCARDS, REVISION
+  targetId    String?
+  isCompleted Boolean   @default(false)
+
+  @@index([studyPlanId])
+}
+
+model Exam {
+  id         String      @id @default(uuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  subject    String
+  examDate   DateTime
+  topics     String[]    @default([])
+  notes      String?     @db.Text
+  createdAt  DateTime    @default(now())
+
+  studyPlans StudyPlan[]
+
+  @@index([userId])
+  @@index([examDate])
+}
+
+model StudySession {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startTime      DateTime @default(now())
+  endTime        DateTime @default(now())
+  totalAnswered  Int      @default(0)
+  correctCount   Int      @default(0)
+  topicsCovered  String[] @default([])
+
+  @@index([userId])
+}
+
+model UserProgress {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonsCompleted     Int      @default(0)
+  questionsAnswered    Int      @default(0)
+  quizAvg              Float    @default(0.0)
+  homeworkAvg          Float    @default(0.0)
+  studyStreak          Int      @default(1)
+  totalStudyTimeMinutes Int     @default(0)
+  weakTopics           String[] @default([])
+  strongTopics         String[] @default([])
+  lastActiveDate       DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model CopyrightComplaint {
+  id                    String    @id @default(uuid())
+  workDescription       String    @db.Text
+  infringingUrl         String    @db.Text
+  claimantName          String
+  claimantEmail         String
+  claimantOrganization  String?
+  claimantAddress       String?
+  electronicSignature   String
+  goodFaithStatement    Boolean   @default(false)
+  accuracyStatement     Boolean   @default(false)
+  status                String    @default("COPYRIGHT_COMPLAINT_RECEIVED") // COPYRIGHT_COMPLAINT_RECEIVED, UNDER_REVIEW, CONTENT_RESTRICTED, CONTENT_REMOVED, CONTENT_RESTORED, REJECTED, RESOLVED
+  internalNotes         String?   @db.Text
+  actionTaken           String?   @db.Text
+  resolutionDate        DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([status])
+  @@index([claimantEmail])
+}
+
+model ContentReport {
+  id             String    @id @default(uuid())
+  reporterUserId String?
+  reporterEmail  String?
+  targetType     String    // DOCUMENT, LESSON, USER, FLASHCARD
+  targetId       String
+  reason         String    // COPYRIGHT, HARASSMENT, ACADEMIC_DISHONESTY, MALICIOUS_CONTENT, OTHER
+  details        String    @db.Text
+  status         String    @default("UNDER_REVIEW") // UNDER_REVIEW, ACTIONED, DISMISSED
+  adminNotes     String?   @db.Text
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  @@index([status])
+  @@index([targetType, targetId])
+}
+
+model AdminAuditLog {
+  id           String    @id @default(uuid())
+  adminUserId  String
+  targetUserId String?
+  action       String
+  reason       String?   @db.Text
+  details      Json?
+  createdAt    DateTime  @default(now())
+
+  @@index([adminUserId])
+  @@index([targetUserId])
+  @@index([action])
+}
