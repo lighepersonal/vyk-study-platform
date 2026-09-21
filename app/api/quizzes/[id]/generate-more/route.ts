@@ -8,8 +8,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (!user) return unauthorizedResponse();
 
   try {
-    const quiz = await prisma.quiz.findFirst({
-      where: { id: params.id, userId: user.id },
+    const quiz = await prisma.quiz.findUnique({
+      where: { id: params.id },
       include: {
         document: true,
         lesson: { include: { sections: true } },
@@ -19,6 +19,13 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
     if (!quiz) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'Quiz not found' }, { status: 404 });
+    }
+
+    if (quiz.userId !== user.id && user.role !== 'ADMIN') {
+      return NextResponse.json(
+        { error: 'FORBIDDEN', message: 'Only the creator of this quiz can generate additional questions.' },
+        { status: 403 }
+      );
     }
 
     // Determine source text for the AI generator

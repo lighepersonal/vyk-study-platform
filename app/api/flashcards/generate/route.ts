@@ -17,22 +17,28 @@ export async function POST(req: Request) {
     let folderId = validated.folderId;
 
     if (validated.lessonId) {
-      const lesson = await prisma.lesson.findFirst({
-        where: { id: validated.lessonId, userId: user.id },
+      const lesson = await prisma.lesson.findUnique({
+        where: { id: validated.lessonId },
         include: { sections: true },
       });
       if (!lesson) {
         return NextResponse.json({ error: 'NOT_FOUND', message: 'Lesson not found' }, { status: 404 });
       }
+      if (lesson.userId !== user.id && user.role !== 'ADMIN') {
+        return NextResponse.json({ error: 'FORBIDDEN', message: 'Only the creator of this lesson can generate additional flashcards.' }, { status: 403 });
+      }
       textContent = `${lesson.title}\n${lesson.sections.map((s) => s.content).join('\n')}`;
       topicHint = lesson.title;
       folderId = folderId || lesson.folderId || undefined;
     } else if (validated.documentId) {
-      const doc = await prisma.document.findFirst({
-        where: { id: validated.documentId, userId: user.id },
+      const doc = await prisma.document.findUnique({
+        where: { id: validated.documentId },
       });
       if (!doc) {
         return NextResponse.json({ error: 'NOT_FOUND', message: 'Document not found' }, { status: 404 });
+      }
+      if (doc.userId !== user.id && user.role !== 'ADMIN') {
+        return NextResponse.json({ error: 'FORBIDDEN', message: 'Only the creator of this document can generate additional flashcards.' }, { status: 403 });
       }
       textContent = doc.extractedText || `Notes for ${doc.name}`;
       topicHint = doc.name;

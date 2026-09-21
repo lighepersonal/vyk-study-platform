@@ -16,7 +16,15 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-export function FlashcardsClient({ initialCards }: { initialCards: any[] }) {
+export function FlashcardsClient({
+  initialCards,
+  currentUserId,
+  userRole,
+}: {
+  initialCards: any[];
+  currentUserId?: string;
+  userRole?: string;
+}) {
   const router = useRouter();
   const [cards, setCards] = useState<any[]>(initialCards);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -24,6 +32,11 @@ export function FlashcardsClient({ initialCards }: { initialCards: any[] }) {
   const [isCompleted, setIsCompleted] = useState(false);
   const [isGeneratingMore, setIsGeneratingMore] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const isOwner =
+    cards.length === 0 ||
+    cards.some((c) => c.userId === currentUserId || !c.userId) ||
+    userRole === 'ADMIN';
 
   const total = cards.length;
   // Derived strictly from actual card states - mathematically cannot exceed total!
@@ -158,15 +171,17 @@ export function FlashcardsClient({ initialCards }: { initialCards: any[] }) {
           <p className="text-sm text-slate-400">Test memory retention with spaced recall practice</p>
         </div>
         <div className="flex items-center gap-3 self-start sm:self-auto">
-          <button
-            onClick={handleGenerateMore}
-            disabled={isGeneratingMore}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-bold transition-all"
-            title="Ask AI to generate 10 more flashcards"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            {isGeneratingMore ? 'Generating...' : '+ Ask AI for 10 More'}
-          </button>
+          {isOwner && (
+            <button
+              onClick={handleGenerateMore}
+              disabled={isGeneratingMore}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-bold transition-all"
+              title="Ask AI to generate 10 more flashcards"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {isGeneratingMore ? 'Generating...' : '+ Ask AI for 10 More'}
+            </button>
+          )}
           <div className="flex items-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3.5 py-1.5 rounded-full text-xs font-bold">
             <Trophy className="w-4 h-4 text-emerald-400" />
             {masteredCount} of {total} Mastered
@@ -244,15 +259,17 @@ export function FlashcardsClient({ initialCards }: { initialCards: any[] }) {
               </Button>
             )}
 
-            <Button
-              onClick={handleGenerateMore}
-              isLoading={isGeneratingMore}
-              size="sm"
-              className="gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-lg shadow-blue-600/25"
-            >
-              <Sparkles className="w-4 h-4" />
-              + Ask AI for 10 More Cards
-            </Button>
+            {isOwner && (
+              <Button
+                onClick={handleGenerateMore}
+                isLoading={isGeneratingMore}
+                size="sm"
+                className="gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-lg shadow-blue-600/25"
+              >
+                <Sparkles className="w-4 h-4" />
+                + Ask AI for 10 More Cards
+              </Button>
+            )}
           </div>
         </Card>
       ) : (

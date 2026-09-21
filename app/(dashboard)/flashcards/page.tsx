@@ -12,5 +12,5 @@ export default async function FlashcardsPage() {
     orderBy: { createdAt: 'desc' },
   });
 
-  return <FlashcardsClient initialCards={flashcards} />;
+  return <FlashcardsClient initialCards={flashcards} currentUserId={user.id} userRole={user.role} />;
 }

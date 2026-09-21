@@ -18,7 +18,15 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-export function QuizPlayerClient({ quiz }: { quiz: any }) {
+export function QuizPlayerClient({
+  quiz,
+  currentUserId,
+  userRole,
+}: {
+  quiz: any;
+  currentUserId?: string;
+  userRole?: string;
+}) {
   const router = useRouter();
   const [questions, setQuestions] = useState<any[]>(quiz.questions || []);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -28,6 +36,7 @@ export function QuizPlayerClient({ quiz }: { quiz: any }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [resultAttempt, setResultAttempt] = useState<any>(quiz.attempts[0] || null);
 
+  const isOwner = !quiz.userId || quiz.userId === currentUserId || userRole === 'ADMIN';
   const currentQuestion = questions[currentIndex];
   const isFinished = Boolean(resultAttempt);
 
@@ -151,15 +160,17 @@ export function QuizPlayerClient({ quiz }: { quiz: any }) {
             </div>
 
             <div className="flex sm:flex-col items-center gap-3 shrink-0">
-              <Button
-                onClick={handleGenerateMore}
-                isLoading={isGeneratingMore}
-                size="sm"
-                className="gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold w-full"
-              >
-                <Sparkles className="w-4 h-4" />
-                + Ask AI for 5 More
-              </Button>
+              {isOwner && (
+                <Button
+                  onClick={handleGenerateMore}
+                  isLoading={isGeneratingMore}
+                  size="sm"
+                  className="gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold w-full"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  + Ask AI for 5 More
+                </Button>
+              )}
               <Button
                 onClick={handleRetake}
                 variant="outline"
@@ -388,15 +399,17 @@ export function QuizPlayerClient({ quiz }: { quiz: any }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            onClick={handleGenerateMore}
-            isLoading={isGeneratingMore}
-            className="gap-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            + Ask AI for 5 More
-          </Button>
+          {isOwner && (
+            <Button
+              size="sm"
+              onClick={handleGenerateMore}
+              isLoading={isGeneratingMore}
+              className="gap-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              + Ask AI for 5 More
+            </Button>
+          )}
           <Badge variant="unfamiliar">{quiz.difficulty || 'Normal'}</Badge>
         </div>
       </div>

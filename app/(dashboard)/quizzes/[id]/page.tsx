@@ -8,8 +8,8 @@ export default async function QuizDetailPage({ params }: { params: { id: string 
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const quiz = await prisma.quiz.findFirst({
-    where: { id: params.id, userId: user.id },
+  const quiz = await prisma.quiz.findUnique({
+    where: { id: params.id },
     include: {
       questions: { orderBy: { order: 'asc' } },
       attempts: {
@@ -29,5 +29,5 @@ export default async function QuizDetailPage({ params }: { params: { id: string 
     notFound();
   }
 
-  return <QuizPlayerClient quiz={quiz} />;
+  return <QuizPlayerClient quiz={quiz} currentUserId={user.id} userRole={user.role} />;
 }
