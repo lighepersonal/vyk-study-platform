@@ -55,7 +55,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-4">
-          <p>© 2026 vyk.ai. All Rights Reserved.</p>
+          <p>© 2026 v1vyk.dev. All Rights Reserved.</p>
           <div className="flex gap-4">
             <Link href="/terms" className="hover:text-slate-300">Terms</Link>
             <Link href="/privacy" className="hover:text-slate-300">Privacy</Link>

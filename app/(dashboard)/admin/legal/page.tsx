@@ -15,7 +15,7 @@ export default async function AdminLegalPage() {
   }
 
   // Allow ADMIN role or designated administrators
-  const isAdmin = user.role === 'ADMIN' || user.email.includes('admin') || user.email === 'alexander@example.com';
+  const isAdmin = user.role === 'ADMIN' || user.email.includes('admin');
   if (!isAdmin) {
     return (
       <div className="max-w-xl mx-auto py-16 text-center space-y-4 text-white">

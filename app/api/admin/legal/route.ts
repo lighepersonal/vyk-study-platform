@@ -6,7 +6,7 @@ async function requireAdmin() {
   const user = await getCurrentUser();
   if (!user) return null;
   // If user role is ADMIN or if it's the designated platform administrator
-  if (user.role === 'ADMIN' || user.email.includes('admin') || user.email === 'alexander@example.com') {
+  if (user.role === 'ADMIN' || user.email.includes('admin')) {
     return user;
   }
   return null;

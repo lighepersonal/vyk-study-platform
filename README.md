@@ -32,7 +32,7 @@ Students can upload notes/documents (PDF, DOCX, TXT, Images) or paste text/YouTu
 Create `.env` file from `.env.example`:
 
 ```bash
-DATABASE_URL="postgresql://alexanderlighezan@127.0.0.1:5432/study_platform?schema=public"
+DATABASE_URL="postgresql://postgres:password@127.0.0.1:5432/study_platform?schema=public"
 AUTH_SECRET="super-secret-auth-key-32-chars-long-minimum-key"
 NEXTAUTH_URL="http://localhost:3000"
 OPENAI_API_KEY="your_openai_api_key_here"

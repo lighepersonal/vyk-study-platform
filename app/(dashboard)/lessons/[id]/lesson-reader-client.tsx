@@ -209,7 +209,7 @@ export function LessonReaderClient({ lesson }: { lesson: any }) {
                 <div className="flex justify-between items-center pt-2 border-t border-white/10 text-xs">
                   <span className="text-[11px] text-slate-400 font-mono">Interactive AI Active Recall Canvas</span>
                   <span className="text-[10px] font-bold text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-lg bg-amber-500/10 font-mono">
-                    vyk.ai
+                    v1vyk.dev
                   </span>
                 </div>
               </div>

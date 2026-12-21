@@ -46,7 +46,7 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-white border-b border-white/10 pb-2">1. Acceptance of Terms & Service Overview</h2>
             <p>
-              These Terms of Service (&quot;Terms&quot;) govern your access to and use of the website at <code className="text-blue-300">vyk.ai</code> and associated mobile applications and AI study features (&quot;Services&quot;), operated by <strong>vyk Platform</strong> (&quot;vyk,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
+              These Terms of Service (&quot;Terms&quot;) govern your access to and use of the website at <code className="text-blue-300">v1vyk.dev</code> and associated mobile applications and AI study features (&quot;Services&quot;), operated by <strong>vyk Platform</strong> (&quot;vyk,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
             </p>
             <p>
               By creating an account or accessing the Services, you agree that you have read, understood, and agreed to be bound by these Terms and our Privacy Policy and Acceptable Use Policy. If you do not agree to these Terms, you may not access or use the Services.
@@ -120,7 +120,7 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-white border-b border-white/10 pb-2">6. DMCA Copyright Notice & Repeat Infringer Policy</h2>
             <p>
-              vyk complies with the notice and takedown provisions of the Digital Millennium Copyright Act (17 U.S.C. § 512). Copyright holders may submit takedown notices via our interactive portal at <Link href="/copyright" className="text-blue-400 underline">vyk.ai/copyright</Link> or by emailing <code className="text-blue-300">vykai@googlegroups.com</code>.
+              vyk complies with the notice and takedown provisions of the Digital Millennium Copyright Act (17 U.S.C. § 512). Copyright holders may submit takedown notices via our interactive portal at <Link href="/copyright" className="text-blue-400 underline">v1vyk.dev/copyright</Link> or by emailing <code className="text-blue-300">vykai@googlegroups.com</code>.
             </p>
             <p>
               Under DMCA Section 512(i), vyk maintains a strict policy of terminating accounts determined to be repeat copyright infringers in appropriate circumstances.

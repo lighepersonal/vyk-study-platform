@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="p-4 bg-blue-950/30 border border-blue-500/30 rounded-2xl text-xs text-blue-200 leading-relaxed">
-          <strong>Overview:</strong> This Privacy Policy describes how <strong>vyk Platform</strong> (&quot;vyk,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) collects, uses, protects, and discloses personal information when you use our website at <code className="text-blue-300">vyk.ai</code> and associated services. Please read this document carefully.
+          <strong>Overview:</strong> This Privacy Policy describes how <strong>vyk Platform</strong> (&quot;vyk,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) collects, uses, protects, and discloses personal information when you use our website at <code className="text-blue-300">v1vyk.dev</code> and associated services. Please read this document carefully.
         </div>
 
         <article className="prose prose-invert max-w-none text-xs text-slate-300 space-y-8 leading-relaxed">
